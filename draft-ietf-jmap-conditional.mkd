@@ -23,7 +23,7 @@ normative:
 
 informative:
     JMAP-MAIL: RFC8621
-    HTTP-SEMANTICS: RFC9110
+    HTTP: RFC9110
     WEBDAV: RFC4918
     JMAP-FILENODE: I-D.ietf-jmap-filenode
     IMPL-STATUS: RFC7942
@@ -67,7 +67,7 @@ update therefore leads to frequent spurious rejections and retries.
 
 Clients commonly need a narrower guarantee: "apply this change only if the
 specific object I read still holds the values I depend on".  This is the same
-need met by the HTTP "If-Match" precondition ({{HTTP-SEMANTICS}}) and the
+need met by the HTTP "If-Match" precondition ({{HTTP}}) and the
 entity-tag model of WebDAV ({{WEBDAV}}): a conditional write scoped to a single
 resource.
 
