@@ -1,7 +1,7 @@
 ---
 title: JMAP Conditional Set
 abbrev: JMAP Conditional
-docname: draft-ietf-jmap-conditional-02
+docname: draft-ietf-jmap-conditional-03
 submissionType: IETF
 category: std
 updates: 8620
@@ -164,14 +164,13 @@ This document adds the following arguments to the standard Foo/set method
 * atomic: "Boolean" (default: false)
 
   If true, the Foo/set is applied as a single unit: the server MUST either
-  commit every creation, update, and destroy the method requests, or make no
-  change at all.  See {{atomic}}.
+  commit every change the method requests, or make no change at all.  See {{atomic}}.
 
 ## Evaluation Rules {#evaluation-rules}
 
 1.  Preconditions are evaluated against the state of each object as it exists
-    at the start of the method, before any create, update, or destroy in the
-    same method is applied.
+    at the start of the method, before any create, update, destroy, or other
+    change in the same method is applied.
 
 2.  Each key in "ifUnchangedBy" is the id of an object of the same type as the
     method (the "Foo" of "Foo/set").  The object need not be one the method
@@ -245,8 +244,9 @@ server MAY include a "description" for debugging, and MAY include:
 # Atomic Foo/set {#atomic}
 
 When the "atomic" argument is true, the server MUST apply the Foo/set as a
-single unit: either every creation, update, and destroy the method requests
-takes effect, or none of them does.
+single unit: either every change the method requests takes effect, or none of
+them does.  The changes are every creation, update, and destroy, and any other
+change that an extension to Foo/set allows the method to request.
 
 ## Evaluation
 
@@ -270,19 +270,19 @@ succeeding or failing together (see {{exchange}}).
 
 If any part of an atomic method fails — an invalid patch, a name collision, a
 permission error, a violated constraint, or any other SetError that would place
-an id in "notCreated", "notUpdated", or "notDestroyed" — the server MUST make
-no change and MUST reject the whole method with a method-level "atomicFailure"
-error.  The state string for the type MUST be unchanged.
+an id in "notCreated", "notUpdated", "notDestroyed", or any other map of
+SetErrors in the Foo/set response — the server MUST make no change and MUST
+reject the whole method with a method-level "atomicFailure" error.  The state string for the type MUST be unchanged.
 
 A failed "ifUnchangedBy" precondition is reported as a "stateMismatch" error
 ({{statemismatch}}) whether or not "atomic" is set; preconditions are already
 all-or-nothing at the method level.  The "atomicFailure" error is specific to
-the method's own creations, updates, and destroys not being committable
-together.
+the method's own changes not being committable together.
 
 The "atomicFailure" error object MAY carry "notCreated", "notUpdated", and
-"notDestroyed" maps — of the same form as a Foo/set response — identifying the
-ids whose processing failed and the SetError for each.  Ids that would have
+"notDestroyed" maps, and any other map of SetErrors that the Foo/set response
+could contain — of the same form as in that response — identifying the ids
+whose processing failed and the SetError for each.  Ids that would have
 succeeded are omitted; they were not committed, because the method as a whole
 was rejected.  A server MAY report only the first failure it encounters.
 
@@ -677,6 +677,13 @@ EDITOR: please remove this section before publication.
 
 The source of this document exists on github at:
 https://github.com/brong/draft-gondwana-jmap-conditional/
+
+**draft-ietf-jmap-conditional-03**
+
+* "atomic" covers every change a Foo/set requests, including a change that
+  an extension adds to Foo/set, and "atomicFailure" may carry any map of
+  SetErrors that the Foo/set response could contain.  Thanks to Mark Atwood
+  for raising this.
 
 **draft-ietf-jmap-conditional-02**
 
